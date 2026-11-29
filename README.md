@@ -1,4 +1,5 @@
 # Rarity-Aware Chest X-Ray Classification
+Distributed Deep Learning (Fall 2026) - Rutgers University
 
 ## Project Overview
 
