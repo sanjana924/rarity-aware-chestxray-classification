@@ -1,5 +1,5 @@
 
-# Phase 2: Single-GPU Rarity-Aware Sampling Experiments
+# Single-GPU Rarity-Aware Sampling Experiments
 
 ## Objective
 
