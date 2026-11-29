@@ -1,0 +1,56 @@
+Job ID: 62133829
+Start time: Sat Nov 28 02:23:23 PM PST 2026
+Nodes: nid[008405,008408]
+Master address: nid008405
+Master port: 33829
+Sampler: rarity
+Epochs: 8
+Seed: 4
+Batch per GPU: 64
+LR scaling: linear
+Warmup epochs: 1
+Max train: 0
+Max val: 0
+Starting node nid008405, rank 0
+Starting node nid008408, rank 1
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+GPU: NVIDIA A100-SXM4-80GB
+GPUs: 8, per-GPU batch: 64, global batch: 512, lr: 0.0008, lr scale: linear, warmup epochs: 1.0, sampler: rarity, rare per batch: 8, epochs: 8, seed: 4, workers: 8
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+NCCL version 2.29.7+cuda13.2
+
+[2026-11-28 14:23:52] nid008405:2339871:2339871 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008405:2339873:2339873 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008405:2339874:2339874 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008405:2339872:2339872 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008408:1385595:1385595 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008408:1385593:1385593 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008408:1385594:1385594 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-28 14:23:52] nid008408:1385592:1385592 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+Steps per epoch: 153, warmup steps: 153
+Epoch 1: loss=0.2436, train_seconds=42.77, images_per_sec=1823.62, gpu_hours=0.0950, val_auroc=0.7924
+Saved best checkpoint (epoch 1)
+Epoch 2: loss=0.1529, train_seconds=43.88, images_per_sec=1777.58, gpu_hours=0.0975, val_auroc=0.8065
+Saved best checkpoint (epoch 2)
+Epoch 3: loss=0.1408, train_seconds=46.56, images_per_sec=1674.95, gpu_hours=0.1035, val_auroc=0.8110
+Saved best checkpoint (epoch 3)
+Epoch 4: loss=0.1279, train_seconds=47.46, images_per_sec=1643.35, gpu_hours=0.1055, val_auroc=0.8039
+Epoch 5: loss=0.1147, train_seconds=45.39, images_per_sec=1718.45, gpu_hours=0.1009, val_auroc=0.7932
+Epoch 6: loss=0.1033, train_seconds=40.29, images_per_sec=1935.75, gpu_hours=0.0895, val_auroc=0.7877
+Epoch 7: loss=0.0920, train_seconds=44.30, images_per_sec=1760.54, gpu_hours=0.0984, val_auroc=0.7690
+Epoch 8: loss=0.0817, train_seconds=44.80, images_per_sec=1740.74, gpu_hours=0.0996, val_auroc=0.7700
+Training completed. best_val_auroc=0.8110, total_train_seconds=355.45, total_gpu_hours=0.7899
+End time: Sat Nov 28 02:30:56 PM PST 2026
