@@ -1,0 +1,47 @@
+Job ID: 61978916
+Start time: Wed Nov 25 11:54:20 AM PST 2026
+Nodes: nid[008305,008308]
+Master address: nid008305
+Master port: 38916
+Sampler: default
+Epochs: 1
+Seed: 99
+Batch per GPU: 64
+LR scaling: linear
+Warmup epochs: 1
+Max train: 4096
+Max val: 512
+Starting node nid008305, rank 0
+Starting node nid008308, rank 1
+GPU: NVIDIA A100-SXM4-80GB
+GPUs: 8, per-GPU batch: 64, global batch: 512, lr: 0.0008, lr scale: linear, warmup epochs: 1.0, sampler: default, rare per batch: 8, epochs: 1, seed: 99, workers: 8
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+NCCL version 2.29.7+cuda13.2
+
+[2026-11-25 11:55:11] nid008305:1132421:1132421 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:11] nid008305:1132420:1132420 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:11] nid008305:1132422:1132422 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:11] nid008305:1132419:1132419 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+
+[2026-11-25 11:55:22] nid008308:1881657:1881657 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:22] nid008308:1881656:1881656 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:22] nid008308:1881655:1881655 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-11-25 11:55:22] nid008308:1881654:1881654 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+Steps per epoch: 8, warmup steps: 8
+Epoch 1: loss=0.5273, train_seconds=7.45, images_per_sec=549.59, gpu_hours=0.0166, val_auroc=0.5769
+Saved best checkpoint (epoch 1)
+Training completed. best_val_auroc=0.5769, total_train_seconds=7.45, total_gpu_hours=0.0166
+End time: Wed Nov 25 11:55:39 AM PST 2026
