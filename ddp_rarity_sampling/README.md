@@ -1,212 +1,187 @@
 # Multi-GPU Training and Rarity-Aware Sampling
 
 ## Overview
-This folder contains the multi-GPU training code, the rarity-aware sampler, the evaluation script, the Slurm job scripts, and all logs and results for our DDP experiments on NERSC Perlmutter.
 
-Everyone uses these scripts for the final runs, so results are directly comparable.
+This folder contains the multi-GPU training code, rarity-aware sampler, evaluation scripts, Slurm job scripts, model checkpoints, training logs, and experimental results for our DDP experiments on NERSC Perlmutter.
+
+All main experiments use a consistent training pipeline to ensure that results are directly comparable across GPU configurations and sampling methods.
 
 ## Files
+
 | File | Description |
 |---|---|
-| `scripts/train_ddp.py` | Multi-GPU training with PyTorch DDP. Supports default and rarity-aware sampling, seeds, learning-rate scaling, warmup, best-checkpoint saving and per-epoch history logs. |
-| `scripts/rarity_sampler.py` | Rarity-aware sampler. Puts a fixed number of rare-finding images (Edema, Fibrosis, Pneumonia, Hernia) in every batch, split across GPUs. |
-| `scripts/eval_metrics.py` | Evaluates every checkpoint in `checkpoints/` on the validation and test sets (AUROC, AUPRC, precision, recall, F1, accuracy). |
-| `scripts/check_sampler.py` | Checks how many rare images appear per training step with each sampler. |
-| `run_1gpu.sh`, `run_2gpu.sh`, `run_4gpu.sh`, `run_8gpu.sh` | Slurm job scripts for 1, 2, 4 and 8 GPUs. The 8-GPU configuration uses two nodes with four GPUs per node. Settings are passed with `--export` (see below). |
-| `run_eval.sh` | Slurm job script for `eval_metrics.py`. |
-| `pretrained/` | ImageNet DenseNet-121 weights. |
-| `logs/` | Slurm output, error and GPU utilization logs for every run. |
-| `results/` | Per-epoch history, validation AUROC and test metric CSVs. |
-| `checkpoints/` | Best checkpoint for each run. |
+| `scripts/train_ddp.py` | Multi-GPU training using PyTorch DDP. Supports default and rarity-aware sampling, random seeds, learning-rate scaling, warmup, checkpoint saving, and per-epoch training logs. |
+| `scripts/rarity_sampler.py` | Rarity-aware sampler that includes a fixed number of rare-finding images (Edema, Fibrosis, Pneumonia, Hernia) in each batch. |
+| `scripts/eval_metrics.py` | Evaluates model checkpoints on the validation and test sets using AUROC, AUPRC, precision, recall, F1, and accuracy. |
+| `scripts/check_sampler.py` | Checks the number of rare-finding images included in training batches. |
+| `run_1gpu.sh`, `run_2gpu.sh`, `run_4gpu.sh`, `run_8gpu.sh` | Slurm job scripts for training on 1, 2, 4, and 8 GPUs. |
+| `run_eval.sh` | Slurm job script for model evaluation. |
+| `pretrained/` | ImageNet pretrained DenseNet-121 weights. |
+| `logs/` | Slurm output, error, and GPU utilization logs. |
+| `results/` | Training histories, validation AUROC, and evaluation metrics. |
+| `checkpoints/` | Best saved model checkpoints. |
 
 `dataset.py` and `model.py` come from `preprocessing/` and must be copied into `scripts/` before running.
 
 ## Final Experiment Setup
+
 | Setting | Value |
 |---|---|
 | Model | DenseNet-121, ImageNet pretrained |
 | Images | 224 x 224 preprocessed images (`processed_images/`) |
-| Batch size | 64 per GPU (global 64 / 128 / 256 / 512 on 1 / 2 / 4 / 8 GPUs) |
-| Base learning rate | 0.0001 at 1 GPU, using linear scaling (0.0002, 0.0004, and 0.0008 for 2, 4, and 8 GPUs) || Warmup | 1 epoch |
-| Epochs | 8, keeping the checkpoint with the best validation AUROC |
+| Batch size | 64 per GPU |
+| Global batch size | 64 / 128 / 256 / 512 on 1 / 2 / 4 / 8 GPUs |
+| Base learning rate | 0.0001 at 1 GPU |
+| Learning-rate scaling | Linear |
+| Warmup | 1 epoch |
+| Epochs | 8 |
+| Checkpoint selection | Best validation AUROC |
 | Rarity-aware sampling | 8 rare-finding images per batch of 64 (12.5%) |
 | Data loader workers | 8 per GPU |
-| Seeds | 0, 1, 2 |
+| Seeds | 0, 1, 2; additional seeds 3 and 4 for 8-GPU experiments |
 | Optimizer | AdamW, mixed precision |
 | GPUs | NVIDIA A100 80GB |
 
 ## How to Run
-1. Copy this folder to your scratch space and add `dataset.py` and `model.py`:
+
+### 1. Set Up the Project
+
+Copy this folder to your scratch space and add the required dataset and model files:
+
 ```bash
 mkdir -p "$SCRATCH/DDL_ChestXray"
 cp -r ddp_rarity_sampling/. "$SCRATCH/DDL_ChestXray/"
-cp preprocessing/dataset.py preprocessing/model.py $SCRATCH/DDL_ChestXray/scripts/
-cd $SCRATCH/DDL_ChestXray
+cp preprocessing/dataset.py preprocessing/model.py "$SCRATCH/DDL_ChestXray/scripts/"
+cd "$SCRATCH/DDL_ChestXray"
 mkdir -p logs results checkpoints
 ```
 
-2. Submit a run. Example (2 GPUs, rarity-aware sampling, seed 1):
+### 2. Submit a Training Job
+
+Example: 2 GPUs, rarity-aware sampling, 8 epochs, and seed 1.
+
 ```bash
 sbatch -t 01:00:00 --export=ALL,SAMPLER=rarity,EPOCHS=8,SEED=1 run_2gpu.sh
 ```
 
-3. Settings you can pass with `--export`:
+### 3. Training Parameters
+
+The following settings can be passed using `--export`:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SAMPLER` | `default` | `default` or `rarity` |
-| `EPOCHS` | 1 | Number of epochs (use 8 for final runs) |
-| `SEED` | 0 | Random seed (0, 1 or 2) |
+| `SAMPLER` | `default` | Default or rarity-aware sampling (`rarity`) |
+| `EPOCHS` | 1 | Number of training epochs |
+| `SEED` | 0 | Random seed |
 | `BATCH` | 64 | Batch size per GPU |
 | `RPB` | 8 | Rare images per batch (rarity-aware only) |
-| `LRSCALE` | `linear` | `linear`, `sqrt` or `none` |
-| `WARMUP` | 1 | Warmup length in epochs |
+| `LRSCALE` | `linear` | Learning-rate scaling: `linear`, `sqrt`, or `none` |
+| `WARMUP` | 1 | Number of warmup epochs |
 | `WORKERS` | 8 | Data loader workers per GPU |
-| `MAXTRAIN`, `MAXVAL` | 0 | Limit images for quick tests (0 = all) |
+| `MAXTRAIN`, `MAXVAL` | 0 | Limit images for testing (0 = full dataset) |
 
-4. Experiment-specific settings:
-- Sampler ratio experiment (1 GPU, rarity-aware): `RPB=4` and `RPB=16`
-- Fixed global batch experiment (global batch 256, `LRSCALE=none`): `BATCH=128` on 2 GPUs, `BATCH=64` on 4 GPUs, `BATCH=32` on 8 GPUs. For rarity-aware runs keep 12.5% rare: `RPB=16`, `RPB=8`, `RPB=4`.
+### 4. Experiment-Specific Settings
+
+#### Sampler Ratio Experiment
+
+For the 1-GPU rarity-aware sampling experiment:
+
+- `RPB=4`: 6.25% rare-finding images per batch.
+- `RPB=8`: 12.5% rare-finding images per batch.
+- `RPB=16`: 25% rare-finding images per batch.
+
+#### Fixed Global Batch Experiment
+
+The fixed global batch experiment maintains a global batch size of 256 across GPU configurations and disables learning-rate scaling using `LRSCALE=none`.
+
+| GPUs | Batch per GPU | Global Batch Size | Rare Images per GPU Batch |
+|---:|---:|---:|---:|
+| 2 | 128 | 256 | 16 |
+| 4 | 64 | 256 | 8 |
+| 8 | 32 | 256 | 4 |
+
+Rarity-aware experiments maintain a consistent rare-finding sampling ratio of 12.5%.
 
 ## 8-GPU Multi-Node Training
 
-The 8-GPU configuration uses two Perlmutter compute nodes with four NVIDIA A100 80GB GPUs per node. Slurm launches one torchrun instance per node, with four training processes per instance. PyTorch DDP synchronizes training across all eight GPUs.
+The 8-GPU configuration uses two NERSC Perlmutter compute nodes with four NVIDIA A100 80GB GPUs per node. PyTorch DDP synchronizes training across all eight GPUs.
 
-The master address and port are configured automatically using the Slurm node list and job ID. GPU utilization and memory usage are recorded separately for each node every five seconds.
+Ten final 8-GPU training runs were completed:
 
-### Smoke Test
+- Five default sampling runs (seeds 0–4).
+- Five rarity-aware sampling runs (seeds 0–4).
 
-Before running full experiments, submit a small test to verify multi-node communication, dataset loading, model initialization and result generation.
-
-```bash
-sbatch -t 00:15:00 --export=ALL,SAMPLER=default,EPOCHS=1,SEED=99,BATCH=64,WORKERS=8,LRSCALE=linear,WARMUP=1,MAXTRAIN=4096,MAXVAL=512 run_8gpu.sh
-```
-
-### Job Monitoring
-
-```bash
-squeue -u $USER
-sacct -j JOB_ID --format=JobID,State,Elapsed,ExitCode
-```
-
-Dependent jobs can be submitted using `--dependency=afterok:JOB_ID` so that subsequent experiments only start after the preceding job completes successfully.
-
-The script defaults to a 15-minute time limit for testing. Override the time limit with `sbatch -t` for full experiments. Smoke-test results should not be included in final performance comparisons.
-
-The multi-node script has passed Bash syntax validation. Runtime validation is pending completion of the submitted GPU jobs.
+The model checkpoints and Slurm training logs are available in `checkpoints/` and `logs/`, respectively.
 
 ## Output Files
-Each run's files are named by GPU count, sampler and seed, for example `4gpu_rarity_seed2`. Extra settings are added to the name when they differ from the defaults (`_bs128`, `_rpb4`, `_none`, `_sqrt`).
+
+Each run is identified by its GPU count, sampling method, and random seed, such as `8gpu_rarity_seed2`.
+
+Additional settings are included in filenames when they differ from the default configuration, such as `_bs128`, `_rpb4`, `_none`, or `_sqrt`.
 
 | File | Contents |
 |---|---|
-| `logs/chestxray_<N>gpu_<jobid>.out` | Training log: settings, per-epoch loss, time, images/sec, GPU-hours, validation AUROC |
-| `logs/gpu_util_<jobid>.csv` | GPU utilization every 5 seconds (nvidia-smi) |
-| `results/history_<tag>.csv` | One row per epoch |
+| `logs/chestxray_<N>gpu_<jobid>.out` | Training configuration, loss, throughput, training time, GPU hours, and validation AUROC |
+| `logs/chestxray_<N>gpu_<jobid>.err` | Slurm error and warning logs |
+| `logs/gpu_util_<jobid>.csv` | GPU utilization and memory usage |
+| `logs/gpu_util_<jobid>_<hostname>.csv` | Per-node GPU utilization and memory usage for multi-node runs |
+| `results/history_<tag>.csv` | Per-epoch training history |
 | `results/validation_auc_<tag>.csv` | Per-disease validation AUROC at the best epoch |
-| `checkpoints/densenet121_<tag>.pt` | Best checkpoint |
-| `logs/gpu_util_<jobid>_<hostname>.csv` | Per-node GPU utilization and memory usage recorded every 5 seconds for 8-GPU runs. |
+| `checkpoints/densenet121_<tag>.pt` | Best model checkpoint |
 
 ## Setup Tests
-### Speed test (1 GPU, 20,000 images, 1 epoch)
-| Setting | Images/sec | GPU utilization |
-|---|---|---|
+
+### Speed Test (1 GPU, 20,000 Images, 1 Epoch)
+
+| Setting | Images/sec | GPU Utilization |
+|---|---:|---:|
 | 8 workers, batch 16 | 214 | 25% |
 | 16 workers, batch 16 | 227 | 33% |
 | 8 workers, batch 64 | 608 | 39% |
 
-More data loader workers barely changed throughput. Batch 64 was 2.8x faster, so the main bottleneck was per-step overhead from the small batch, not image loading. Logs: `logs/int_w*_b*.out`.
+Increasing the batch size from 16 to 64 improved throughput by approximately 2.8x. Increasing the number of data loader workers provided only a small improvement. Therefore, the main experiments use 8 workers and a batch size of 64 per GPU.
 
-### Epoch test (1 GPU, full data, 20 epochs, default sampling)
-Validation AUROC peaked at epoch 4 (0.827) and then fell to about 0.73 by epoch 20, while training loss kept dropping. The model starts overfitting after about 4 epochs, so final runs use 8 epochs and keep the best checkpoint. Results: `results/epoch_test_history_1gpu.csv`.
+Logs: `logs/int_w*_b*.out`.
 
-### Learning Rate Scaling Test (8 GPUs, full dataset, 2 epochs)
+### Epoch Test (1 GPU, 20 Epochs)
 
-Linear and square root learning-rate scaling were compared using 8 NVIDIA A100 80GB GPUs across two Perlmutter compute nodes. Both runs used DenseNet-121 with pretrained ImageNet weights, default sampling, a batch size of 64 per GPU (global batch size of 512), 8 data loader workers per GPU, seed 0, and one warmup epoch.
+Validation AUROC peaked at epoch 4 (0.827) and decreased to approximately 0.73 by epoch 20, while training loss continued to decrease.
+
+These results suggest overfitting during longer training runs. Therefore, the final experiments use 8 epochs and save the checkpoint with the highest validation AUROC.
+
+Results: `results/epoch_test_history_1gpu.csv`.
+
+### Learning Rate Scaling Test (8 GPUs)
+
+Linear and square root learning-rate scaling were compared using the full dataset, default sampling, two epochs, seed 0, and a global batch size of 512.
 
 | Metric | Linear Scaling | Square Root Scaling |
 |---|---:|---:|
 | Learning rate | 0.0008 | 0.00028284 |
-| Epoch 1 training loss | 0.2423 | 0.3132 |
-| Epoch 2 training loss | 0.1346 | 0.1383 |
-| Epoch 1 validation AUROC | 0.7828 | 0.7611 |
-| Epoch 2 validation AUROC | 0.8152 | 0.8038 |
-| Epoch 1 images/sec | 2003.03 | 1685.06 |
-| Epoch 2 images/sec | 1462.31 | 1395.39 |
+| Best validation AUROC | 0.8152 | 0.8038 |
+| Final training loss | 0.1346 | 0.1383 |
 | Total training time (s) | 92.27 | 102.18 |
-| Total training GPU hours | 0.2050 | 0.2271 |
+| Training GPU hours | 0.2050 | 0.2271 |
 
-Linear scaling achieved a higher validation AUROC, lower training loss, and higher throughput in both epochs. It also reduced total training time and training GPU hours by approximately 9.7% compared to square root scaling.
+Linear scaling achieved higher validation AUROC, lower training loss, and approximately 9.7% lower training time.
 
-Based on these preliminary results, linear scaling is selected for the main GPU scaling experiments. The comparison was conducted using two epochs and one seed.
+Based on these preliminary results, linear scaling was selected for the main GPU scaling experiments.
 
 The learning rate is calculated by multiplying the base learning rate (0.0001) by the number of GPUs.
 
-| Number of GPUs | Global Batch Size | Learning Rate |
+| GPUs | Global Batch Size | Learning Rate |
 |---:|---:|---:|
 | 1 | 64 | 0.0001 |
 | 2 | 128 | 0.0002 |
 | 4 | 256 | 0.0004 |
 | 8 | 512 | 0.0008 |
 
-All main GPU scaling experiments will use one warmup epoch. The fixed global batch size experiment will continue to use `LRSCALE=none`.
+All main GPU scaling experiments use one warmup epoch. Fixed global batch experiments use `LRSCALE=none`.
 
-Results:
-- `results/lr_tests/history_8gpu_default_seed0.csv`
-- `results/lr_tests/history_8gpu_default_sqrt_seed0.csv`
-- `results/lr_tests/validation_auc_8gpu_default_seed0.csv`
-- `results/lr_tests/validation_auc_8gpu_default_sqrt_seed0.csv`
+Detailed results are available in `results/lr_tests/`.
 
-## 8-GPU Training Results (Seed 0)
+## Midterm Results
 
-Default and rarity-aware sampling were compared using eight NVIDIA A100 80GB GPUs across two Perlmutter compute nodes. Both experiments used DenseNet-121 with pretrained ImageNet weights and the full preprocessed dataset.
+Earlier 1-GPU and 2-GPU experiments used the original 1024 x 1024 images, a batch size of 16, and one training epoch.
 
-### Configuration
-
-- Epochs: 8
-- Seed: 0
-- Batch size per GPU: 64
-- Global batch size: 512
-- Learning rate: 0.0008 (linear scaling)
-- Warmup: 1 epoch
-- Data loader workers: 8 per GPU
-- Rare images per GPU batch: 8 (rarity-aware sampling only)
-
-### Results
-
-| Metric | Default | Rarity-Aware |
-|---|---:|---:|
-| Best validation AUROC | 0.8323 | 0.8163 |
-| Best checkpoint epoch | 4 | 2 |
-| Final validation AUROC | 0.8018 | 0.7647 |
-| Final training loss | 0.1045 | 0.0832 |
-| Total training time (s) | 377.98 | 421.42 |
-| Training GPU hours | 0.8400 | 0.9365 |
-| Allocated GPU hours | 1.1067 | 1.2333 |
-
-Default sampling achieved a higher best validation AUROC and required less training time. Rarity-aware sampling achieved a lower final training loss, but its validation AUROC decreased after epoch 2. This suggests possible overfitting. Additional seeds and per-disease evaluation are needed before drawing a final conclusion about rarity-aware sampling.
-
-### Rare Disease Validation AUROC
-
-| Disease | Default | Rarity-Aware |
-|---|---:|---:|
-| Edema | 0.9188 | 0.9164 |
-| Fibrosis | 0.8329 | 0.7910 |
-| Pneumonia | 0.7194 | 0.7183 |
-| Hernia | 0.9110 | 0.8686 |
-
-These results represent seed 0 only.
-
-### Saved Results
-
-- Training histories and per-disease AUROC: `results/final_8gpu/`
-- Slurm output, error, and GPU utilization logs: `logs/final_8gpu/`
-- Best model checkpoints are stored on Perlmutter.
-
-### Slurm Job IDs
-
-- Default sampling: 62022882
-- Rarity-aware sampling: 62023030
-
-## Midterm Results (batch 16, 1 epoch)
-Earlier 1-GPU and 2-GPU runs with batch 16 and one epoch are kept for reference in `logs/` and `results/` (files without a seed in the name). These used the original 1024 x 1024 images and the earlier version of the training script.
+These experiments used an earlier version of the training pipeline and are retained for reference.
