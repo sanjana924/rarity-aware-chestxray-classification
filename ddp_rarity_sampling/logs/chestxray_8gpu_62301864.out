@@ -1,0 +1,49 @@
+Job ID: 62301864
+Start time: Tue Dec  1 09:21:46 AM PST 2026
+Nodes: nid[008320-008321]
+Master address: nid008320
+Master port: 21864
+Sampler: rarity
+Epochs: 8
+Seed: 4
+Batch per GPU: 32
+LR scaling: none
+Warmup epochs: 1
+Max train: 0
+Max val: 0
+Starting node nid008320, rank 0
+Starting node nid008321, rank 1
+GPU: NVIDIA A100-SXM4-80GB
+GPUs: 8, per-GPU batch: 32, global batch: 256, lr: 0.0001, lr scale: none, warmup epochs: 1.0, sampler: rarity, rare per batch: 4, epochs: 8, seed: 4, workers: 8
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+NCCL version 2.29.7+cuda13.2
+
+[2026-12-01 09:22:33] nid008320:2067364:2067364 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008320:2067367:2067367 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008320:2067365:2067365 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008320:2067366:2067366 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008321:705346:705346 [3] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008321:705345:705345 [2] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+
+[2026-12-01 09:22:33] nid008321:705343:705343 [0] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+Pretrained ImageNet weights loaded!
+
+[2026-12-01 09:22:35] nid008321:705344:705344 [1] misc/ibvwrap.cc:173 NCCL WARN lib wrapper not initialized.
+Steps per epoch: 305, warmup steps: 305
+Epoch 1: loss=0.3322, train_seconds=371.62, images_per_sec=209.87, gpu_hours=0.8258, val_auroc=0.7724
+Saved best checkpoint (epoch 1)
+Epoch 2: loss=0.1602, train_seconds=619.18, images_per_sec=125.96, gpu_hours=1.3760, val_auroc=0.8055
+Saved best checkpoint (epoch 2)
+Epoch 3: loss=0.1417, train_seconds=437.78, images_per_sec=178.15, gpu_hours=0.9728, val_auroc=0.8045
+Epoch 4: loss=0.1210, train_seconds=389.92, images_per_sec=200.02, gpu_hours=0.8665, val_auroc=0.7915
