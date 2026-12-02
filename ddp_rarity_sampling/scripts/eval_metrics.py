@@ -104,11 +104,13 @@ def main():
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--max-val", type=int, default=0)
     parser.add_argument("--max-test", type=int, default=0)
+    parser.add_argument("--pattern", default="checkpoints/*.pt")
+    parser.add_argument("--summary", default="results/test_summary.csv")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    paths = sorted(glob.glob("checkpoints/*.pt"))
+    paths = sorted(glob.glob(args.pattern))
     names = [os.path.basename(p).replace("densenet121_", "").replace(".pt", "") for p in paths]
     print("Models:", names, flush=True)
 
@@ -137,7 +139,7 @@ def main():
 
         summaries.append(summarize(name, rows))
 
-    with open("results/test_summary.csv", "w", newline="") as f:
+    with open(args.summary, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(summaries[0].keys()))
         writer.writeheader()
         writer.writerows(summaries)

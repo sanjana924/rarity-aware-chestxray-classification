@@ -17,6 +17,12 @@ cd $SCRATCH/DDL_ChestXray
 echo "Job ID: $SLURM_JOB_ID"
 echo "Start time: $(date)"
 
-srun python scripts/eval_metrics.py --workers 16 --max-val ${MAXVAL:-0} --max-test ${MAXTEST:-0}
+nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv -l 5 > logs/gpu_util_${SLURM_JOB_ID}.csv &
+SMI_PID=$!
 
+srun python scripts/eval_metrics.py --workers 16 \
+    --pattern "${PATTERN:-checkpoints/*.pt}" \
+    --summary ${SUMMARY:-results/test_summary.csv}
+
+kill $SMI_PID
 echo "End time: $(date)"
