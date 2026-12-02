@@ -192,8 +192,6 @@ Model checkpoints and Slurm training logs are included under `phase2_training/ch
 
 ## Limitations
 
-## Limitations
-
 The experiments use a single dataset, DenseNet-121 architecture, predefined data split, and eight training epochs per run. Each configuration was evaluated across five random seeds.
 
 Although final performance was measured on a held-out test set, the number of positive examples for some rare diseases is limited. Differences between sampling methods may reflect seed variability, and no statistical significance testing was performed.
