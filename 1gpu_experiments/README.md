@@ -3,7 +3,7 @@
 
 ## Objective
 
-Evaluate whether rarity-aware sampling improves validation AUROC for rare findings in multi-label chest X-ray classification, compared with standard shuffled sampling, before scaling to multi-GPU training.
+Evaluate whether rarity-aware sampling improves classification performance for rare findings in multi-label chest X-ray classification compared with standard shuffled sampling. The single-GPU experiments compare different rare-image sampling quotas across five random seeds, using validation AUROC for checkpoint selection and held-out test-set metrics for final evaluation. These experiments also provide a baseline for the broader multi-GPU scaling study.
 
 ## Dataset and Model
 
@@ -72,12 +72,50 @@ However, RPB4 slightly reduced performance for Pneumonia and Fibrosis. RPB8 also
 
 These improvements were not consistent across diseases. Some rare findings, particularly Hernia, have relatively few positive validation examples. Small differences should not be interpreted as statistically established improvements.
 
+### Final Held-Out Test-Set Results
+
+The final evaluation uses the held-out NIH ChestX-ray14 test set. Results are reported as the mean across five random seeds (0–4), using the best validation macro-AUROC checkpoint from each run. The complete per-run and aggregated evaluation files are available under `../ddp_rarity_sampling/results/final_eval/`.
+
+#### Single-GPU Sampler-Ratio Comparison
+
+| Sampling method | Overall test AUROC | Rare-group test AUROC | Rare-group test F1 |
+|---|---:|---:|---:|
+| Default | **0.8000** | 0.7999 | 0.1440 |
+| RPB4 | 0.7966 | 0.8016 | **0.1596** |
+| RPB8 | 0.7913 | **0.8017** | 0.1561 |
+| RPB16 | 0.7545 | 0.7741 | 0.1470 |
+
+RPB4 achieved the highest mean rare-group F1 (0.1596), compared with 0.1440 for default sampling, while maintaining relatively similar overall AUROC (0.7966 versus 0.8000). RPB8 achieved a nearly identical rare-group AUROC to RPB4, but slightly lower rare-group F1. RPB16 reduced overall AUROC substantially, suggesting that aggressive oversampling can negatively affect general classification performance.
+
+These results indicate that moderate rarity-aware sampling can improve rare-group F1, but increasing the rare-image quota does not consistently improve performance.
+
+#### Rare-Disease F1 Across GPU Counts
+
+To determine whether rarity-aware improvements extend beyond Hernia, the four sampler-targeted findings—Edema, Fibrosis, Pneumonia, and Hernia—were evaluated individually across the main 1-, 2-, 4-, and 8-GPU configurations.
+
+The table below reports the change in mean test F1 between rarity-aware and default sampling, averaged across five seeds for each configuration. Positive values indicate an improvement from rarity-aware sampling.
+
+| Disease | 1 GPU | 2 GPUs | 4 GPUs | 8 GPUs |
+|---|---:|---:|---:|---:|
+| Edema | −0.0278 | −0.0215 | +0.0014 | −0.0051 |
+| Fibrosis | +0.0132 | +0.0179 | +0.0024 | −0.0369 |
+| Hernia | **+0.0778** | **+0.1064** | **+0.1443** | **+0.1445** |
+| Pneumonia | −0.0151 | −0.0197 | −0.0005 | −0.0090 |
+
+Hernia showed the most consistent improvement, with higher mean F1 under rarity-aware sampling at every GPU count. Fibrosis showed smaller improvements at 1, 2, and 4 GPUs but decreased at 8 GPUs. Edema and Pneumonia generally showed little improvement or slight decreases.
+
+Therefore, the benefit of rarity-aware sampling is disease-dependent rather than uniform across all four rare findings. The rare-group average can obscure differences between individual diseases, particularly when one disease contributes a substantial improvement.
+
+The complete mean and sample standard deviation values for each disease and configuration are available in `analysis_results/rare_disease_summary.csv`. The direct comparisons are recorded in `analysis_results/rare_disease_comparison.csv`, and the sampler-ratio results are available in `analysis_results/sampler_ratio_summary.csv`.
+
+All reported differences are descriptive comparisons across five seeds and should not be interpreted as statistically significant without additional testing.
+
 ## GPU Accounting
 
 - **6.3135 training GPU-hours** is the sum of `gpu_hours` across all 20 history CSVs. The training code measures synchronized training-loop time only, multiplied by world size (one GPU). This excludes validation, initialization, checkpoint writing, and other overhead.
 - For the original 12 jobs (seeds 0–2), the combined Slurm elapsed time was 4 h 17 min 33 sec. Those allocations reported four A100 GPUs per job even though `torchrun --nproc_per_node=1` trained on one GPU. This corresponds to approximately 17.17 allocated GPU-hours for those 12 jobs only.
 - The complete 20-job Slurm allocation total has not yet been calculated. Allocated GPU-hours are distinct from measured training GPU-hours and NERSC's account-specific charging units.
-- Per-epoch time and throughput are available in `results/history_*.csv`. The `gpu_utilization/`, `gpu_accounting/`, and `logs/` directories are excluded from this repository folder by `.gitignore`.
+- Per-epoch time and throughput are available in `results/history_*.csv`. Training logs and checkpoints are included under `phase2_training/`. GPU utilization and accounting files are maintained separately and may be excluded from version control.
 
 ## Reproducing the Runs on Perlmutter
 
@@ -150,14 +188,18 @@ Run jobs sequentially or manage dependencies as needed. The original Slurm resou
 python phase2_1gpu_experiments/summarize_results.py
 ```
 
-Model checkpoints, processed images, raw logs, and the transfer archive are not included in this repository.
+Model checkpoints and Slurm training logs are included under `phase2_training/checkpoints/` and `phase2_training/logs/`, respectively. The final held-out test-set evaluation results are stored in `../ddp_rarity_sampling/results/final_eval/`. The analysis script `analyze_test_results.py` produces the rare-disease and sampler-ratio comparison CSVs under `analysis_results/`. Raw and preprocessed image datasets and the transfer archive are not included in the repository.
 
 ## Limitations
 
-These results represent validation-set comparisons, not held-out test results.
+## Limitations
 
-Five seeds were used with one training duration (8 epochs), one model, and one dataset split. Rare-label validation counts are small, so differences may reflect sampling variance.
+The experiments use a single dataset, DenseNet-121 architecture, predefined data split, and eight training epochs per run. Each configuration was evaluated across five random seeds.
 
-Repeating rare examples changes the effective training distribution and can degrade performance on other labels.
+Although final performance was measured on a held-out test set, the number of positive examples for some rare diseases is limited. Differences between sampling methods may reflect seed variability, and no statistical significance testing was performed.
 
-No claim of improved clinical performance or multi-GPU scaling is made from these single-GPU results.
+Rarity-aware sampling can repeat rare examples and change the effective training distribution, potentially improving performance for certain findings while reducing performance for others.
+
+The strongest and most consistent rare-disease F1 improvements were observed for Hernia. Results should not be interpreted as evidence that rarity-aware sampling improves every rare disease or establishes clinical effectiveness.
+
+The single-GPU sampler-ratio experiments isolate the effect of rare-image sampling quotas. Broader multi-GPU scaling and throughput conclusions are documented separately in `../ddp_rarity_sampling/`.
