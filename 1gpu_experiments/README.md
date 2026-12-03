@@ -135,7 +135,7 @@ chestxray_project/
 ├── preprocessing/
 │   ├── dataset.py
 │   └── model.py
-└── phase2_1gpu_experiments/
+└── 1gpu_experiments/
     ├── run_1gpu.sh
     ├── scripts/
     │   ├── train_ddp.py
@@ -155,7 +155,7 @@ Ensure the Slurm `logs/` and `gpu_utilization/` directories exist before submiss
 
 ### Running a Default Experiment
 
-From `phase2_1gpu_experiments/`, submit a full default run using:
+From `1gpu_experiments/`, submit a full default run using:
 
 ```bash
 sbatch --export=ALL,SAMPLER=default,EPOCHS=8,SEED=0,MAXTRAIN=0,MAXVAL=0,BATCH=64,WORKERS=8,WARMUP=1 run_1gpu.sh
@@ -185,7 +185,7 @@ Run jobs sequentially or manage dependencies as needed. The original Slurm resou
 - `summarize_results.py`: Aggregates best macro-AUROC, sample standard deviation, training GPU-hours, and mean per-disease validation AUROC across five seeds. Run using:
 
 ```bash
-python phase2_1gpu_experiments/summarize_results.py
+python 1gpu_experiments/summarize_results.py
 ```
 
 Model checkpoints and Slurm training logs are included under `phase2_training/checkpoints/` and `phase2_training/logs/`, respectively. The final held-out test-set evaluation results are stored in `../ddp_rarity_sampling/results/final_eval/`. The analysis script `analyze_test_results.py` produces the rare-disease and sampler-ratio comparison CSVs under `analysis_results/`. Raw and preprocessed image datasets and the transfer archive are not included in the repository.
