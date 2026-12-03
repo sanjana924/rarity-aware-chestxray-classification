@@ -1,0 +1,22 @@
+Job ID: 62425093
+Start time: Wed Dec  2 08:43:41 PM PST 2026
+Node: nid008685
+GPU: NVIDIA A100-SXM4-80GB
+GPUs: 2, per-GPU batch: 128, global batch: 256, lr: 0.0001, lr scale: none, warmup epochs: 1.0, sampler: default, rare per batch: 16, epochs: 8, seed: 0, workers: 8
+Pretrained ImageNet weights loaded!
+Pretrained ImageNet weights loaded!
+Steps per epoch: 305, warmup steps: 305
+Epoch 1: loss=0.3508, train_seconds=90.91, images_per_sec=857.85, gpu_hours=0.0505, val_auroc=0.7396
+Saved best checkpoint (epoch 1)
+Epoch 2: loss=0.1434, train_seconds=94.07, images_per_sec=829.07, gpu_hours=0.0523, val_auroc=0.7936
+Saved best checkpoint (epoch 2)
+Epoch 3: loss=0.1313, train_seconds=94.01, images_per_sec=829.60, gpu_hours=0.0522, val_auroc=0.8097
+Saved best checkpoint (epoch 3)
+Epoch 4: loss=0.1239, train_seconds=94.80, images_per_sec=822.64, gpu_hours=0.0527, val_auroc=0.8191
+Saved best checkpoint (epoch 4)
+Epoch 5: loss=0.1157, train_seconds=94.76, images_per_sec=823.00, gpu_hours=0.0526, val_auroc=0.8053
+Epoch 6: loss=0.1047, train_seconds=95.12, images_per_sec=819.89, gpu_hours=0.0528, val_auroc=0.7978
+Epoch 7: loss=0.0907, train_seconds=93.15, images_per_sec=837.27, gpu_hours=0.0517, val_auroc=0.7896
+Epoch 8: loss=0.0742, train_seconds=92.80, images_per_sec=840.40, gpu_hours=0.0516, val_auroc=0.7651
+Training completed. best_val_auroc=0.8191, total_train_seconds=749.61, total_gpu_hours=0.4164
+End time: Wed Dec  2 08:58:19 PM PST 2026
