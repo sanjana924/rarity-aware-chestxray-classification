@@ -1,0 +1,35 @@
+Job ID: 62551105
+Start time: Thu Dec  3 03:33:30 PM PST 2026
+Models: ['2gpu_default_bs128_none_seed0', '2gpu_default_bs128_none_seed1', '2gpu_default_bs128_none_seed2', '2gpu_default_bs128_none_seed3', '2gpu_default_bs128_none_seed4', '2gpu_rarity_rpb16_bs128_none_seed0', '2gpu_rarity_rpb16_bs128_none_seed1', '2gpu_rarity_rpb16_bs128_none_seed2', '2gpu_rarity_rpb16_bs128_none_seed3', '2gpu_rarity_rpb16_bs128_none_seed4', '4gpu_default_none_seed0', '4gpu_default_none_seed1', '4gpu_default_none_seed2', '4gpu_default_none_seed3', '4gpu_default_none_seed4', '4gpu_rarity_none_seed0', '4gpu_rarity_none_seed1', '4gpu_rarity_none_seed2', '4gpu_rarity_none_seed3', '4gpu_rarity_none_seed4', '8gpu_default_bs32_none_seed1', '8gpu_default_bs32_none_seed2', '8gpu_default_bs32_none_seed3', '8gpu_default_bs32_none_seed4', '8gpu_rarity_rpb4_bs32_none_seed1', '8gpu_rarity_rpb4_bs32_none_seed2', '8gpu_rarity_rpb4_bs32_none_seed3', '8gpu_rarity_rpb4_bs32_none_seed4']
+Validation predictions done.
+Test predictions done.
+Test set results:
+2gpu_default_bs128_none_seed0: AUROC=0.7897, AUPRC=0.2439, precision=0.2425, recall=0.4348, F1=0.3009, accuracy=0.8561, rare AUROC=0.7848, rare F1=0.1375
+2gpu_default_bs128_none_seed1: AUROC=0.7877, AUPRC=0.2432, precision=0.2469, recall=0.4102, F1=0.2993, accuracy=0.8655, rare AUROC=0.7760, rare F1=0.1332
+2gpu_default_bs128_none_seed2: AUROC=0.7944, AUPRC=0.2477, precision=0.2643, recall=0.3778, F1=0.3003, accuracy=0.8796, rare AUROC=0.7988, rare F1=0.1320
+2gpu_default_bs128_none_seed3: AUROC=0.7967, AUPRC=0.2463, precision=0.2592, recall=0.3937, F1=0.2980, accuracy=0.8774, rare AUROC=0.8003, rare F1=0.1322
+2gpu_default_bs128_none_seed4: AUROC=0.7877, AUPRC=0.2403, precision=0.2573, recall=0.4020, F1=0.2923, accuracy=0.8591, rare AUROC=0.7757, rare F1=0.1121
+2gpu_rarity_rpb16_bs128_none_seed0: AUROC=0.7680, AUPRC=0.2120, precision=0.2194, recall=0.3707, F1=0.2678, accuracy=0.8606, rare AUROC=0.7804, rare F1=0.1168
+2gpu_rarity_rpb16_bs128_none_seed1: AUROC=0.7730, AUPRC=0.2186, precision=0.2315, recall=0.3552, F1=0.2682, accuracy=0.8644, rare AUROC=0.7813, rare F1=0.1158
+2gpu_rarity_rpb16_bs128_none_seed2: AUROC=0.7832, AUPRC=0.2321, precision=0.2546, recall=0.3731, F1=0.2916, accuracy=0.8722, rare AUROC=0.7845, rare F1=0.1408
+2gpu_rarity_rpb16_bs128_none_seed3: AUROC=0.7789, AUPRC=0.2203, precision=0.2311, recall=0.3935, F1=0.2744, accuracy=0.8586, rare AUROC=0.8001, rare F1=0.1408
+2gpu_rarity_rpb16_bs128_none_seed4: AUROC=0.7759, AUPRC=0.2367, precision=0.2721, recall=0.3564, F1=0.2895, accuracy=0.8736, rare AUROC=0.7661, rare F1=0.1223
+4gpu_default_none_seed0: AUROC=0.7925, AUPRC=0.2459, precision=0.2655, recall=0.3926, F1=0.3008, accuracy=0.8659, rare AUROC=0.7901, rare F1=0.1481
+4gpu_default_none_seed1: AUROC=0.7894, AUPRC=0.2418, precision=0.2520, recall=0.4154, F1=0.2951, accuracy=0.8581, rare AUROC=0.7811, rare F1=0.1383
+4gpu_default_none_seed2: AUROC=0.7967, AUPRC=0.2488, precision=0.2663, recall=0.3969, F1=0.3067, accuracy=0.8707, rare AUROC=0.7979, rare F1=0.1491
+4gpu_default_none_seed3: AUROC=0.7911, AUPRC=0.2408, precision=0.2798, recall=0.3349, F1=0.2909, accuracy=0.8843, rare AUROC=0.7985, rare F1=0.1133
+4gpu_default_none_seed4: AUROC=0.7971, AUPRC=0.2469, precision=0.2865, recall=0.3564, F1=0.2977, accuracy=0.8798, rare AUROC=0.8013, rare F1=0.1345
+4gpu_rarity_none_seed0: AUROC=0.7712, AUPRC=0.2143, precision=0.2329, recall=0.3586, F1=0.2679, accuracy=0.8652, rare AUROC=0.7847, rare F1=0.1201
+4gpu_rarity_none_seed1: AUROC=0.7746, AUPRC=0.2190, precision=0.2244, recall=0.3873, F1=0.2726, accuracy=0.8601, rare AUROC=0.7864, rare F1=0.1265
+4gpu_rarity_none_seed2: AUROC=0.7839, AUPRC=0.2248, precision=0.2860, recall=0.4067, F1=0.2767, accuracy=0.8527, rare AUROC=0.8070, rare F1=0.1169
+4gpu_rarity_none_seed3: AUROC=0.7764, AUPRC=0.2193, precision=0.2260, recall=0.4059, F1=0.2738, accuracy=0.8563, rare AUROC=0.7963, rare F1=0.1424
+4gpu_rarity_none_seed4: AUROC=0.7799, AUPRC=0.2427, precision=0.2626, recall=0.3743, F1=0.2924, accuracy=0.8733, rare AUROC=0.7753, rare F1=0.1419
+8gpu_default_bs32_none_seed1: AUROC=0.7890, AUPRC=0.2403, precision=0.2486, recall=0.4061, F1=0.2941, accuracy=0.8609, rare AUROC=0.7811, rare F1=0.1368
+8gpu_default_bs32_none_seed2: AUROC=0.7942, AUPRC=0.2532, precision=0.2720, recall=0.4169, F1=0.3070, accuracy=0.8605, rare AUROC=0.7922, rare F1=0.1584
+8gpu_default_bs32_none_seed3: AUROC=0.7925, AUPRC=0.2427, precision=0.2527, recall=0.3910, F1=0.2992, accuracy=0.8734, rare AUROC=0.7885, rare F1=0.1249
+8gpu_default_bs32_none_seed4: AUROC=0.7938, AUPRC=0.2456, precision=0.2696, recall=0.3910, F1=0.2987, accuracy=0.8710, rare AUROC=0.7893, rare F1=0.1308
+8gpu_rarity_rpb4_bs32_none_seed1: AUROC=0.7728, AUPRC=0.2177, precision=0.2160, recall=0.4343, F1=0.2752, accuracy=0.8425, rare AUROC=0.7804, rare F1=0.1307
+8gpu_rarity_rpb4_bs32_none_seed2: AUROC=0.7825, AUPRC=0.2234, precision=0.2321, recall=0.4132, F1=0.2781, accuracy=0.8498, rare AUROC=0.8064, rare F1=0.1339
+8gpu_rarity_rpb4_bs32_none_seed3: AUROC=0.7772, AUPRC=0.2200, precision=0.2266, recall=0.3940, F1=0.2767, accuracy=0.8604, rare AUROC=0.7922, rare F1=0.1356
+8gpu_rarity_rpb4_bs32_none_seed4: AUROC=0.7832, AUPRC=0.2310, precision=0.2460, recall=0.4030, F1=0.2866, accuracy=0.8564, rare AUROC=0.8020, rare F1=0.1433
+End time: Thu Dec  3 03:38:57 PM PST 2026
