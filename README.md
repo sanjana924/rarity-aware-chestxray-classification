@@ -80,7 +80,7 @@ In the fixed global batch runs, the per-GPU batch is 128, 64 and 32 on 2, 4 and 
 ## Setup Tests
 | Test | Result | Decision |
 |---|---|---|
-| Speed (1 GPU) | 171 images/sec at the midterm vs. 547 in the final runs (3.2x) | Pre-resized 224 x 224 images, batch 64, 8 workers |
+| Speed (1 GPU, 20,000 images) | Batch 16 to 64 raised throughput from 214 to 608 images/sec; 8 to 16 workers only raised it from 214 to 227. Final runs reached 547 images/sec vs. 171 at the midterm | Pre-resized 224 x 224 images, batch 64, 8 workers |
 | Epochs (1 GPU, 20 epochs) | Validation AUROC peaked at epoch 4 (0.827), then fell to about 0.73 by epoch 20 | Train 8 epochs, keep the best-validation checkpoint |
 | LR scaling (8 GPUs, 2 epochs) | Validation AUROC 0.8152 (linear) vs. 0.8038 (square root) | Linear scaling for all runs |
 
@@ -164,7 +164,7 @@ These studies used different splits and training settings, so the comparison is 
 - **Allocated GPU-hours:** Slurm elapsed time x GPUs allocated. The regular queue reserves a full 4-GPU node, so 1 and 2 GPU jobs are billed for 4 GPUs. Includes midterm runs, setup tests and evaluation jobs.
 - **Utilization:** nvidia-smi samples every 5 seconds (`logs/gpu_util_*.csv`), averaged over the GPUs in use, excluding idle samples. At the midterm, before images were pre-resized, utilization was about 25 to 40%.
 
-Records: `ddp_rarity_sampling/results/gpu_hours_runs.csv` and `gpu_util_runs.csv` (2 and 4 GPUs), `ddp_rarity_sampling/GPU_HOURS.md` (8 GPUs, LR test, fixed global batch).
+Records: `1gpu_experiments/gpu_evidence/` (1 GPU: Slurm accounting and utilization), `ddp_rarity_sampling/results/gpu_hours_runs.csv` and `gpu_util_runs.csv` (2 and 4 GPUs), `ddp_rarity_sampling/GPU_HOURS.md` (8 GPUs, LR test, fixed global batch).
 
 ## Code
 | File | Purpose |
