@@ -1,6 +1,7 @@
 # Rarity-Aware Sampling for Multi-GPU Chest X-ray Classification
 
 Distributed Deep Learning, Fall 2026, Rutgers University (Prof. Zhao Zhang)
+
 Team SPaRk: Sanjana Ashok, Pravalika Chintakindi, Roshani Patel
 
 ## Overview
