@@ -30,7 +30,7 @@ Each run folder contains its checkpoints, Slurm logs, nvidia-smi GPU utilization
 | Input size | 224 x 224, aspect ratio kept with padding |
 
 Scripts in `preprocessing/`, run in order:
-1. `01_clean_metadata.py`: cleans the metadata and verifies all 112,120 images.
+1. `01_clean_metadata.py`: validates metadata for missing values, duplicate filenames, and unexpected disease labels, then creates binary labels for all 14 findings.
 2. `02_split_dataset.py`: creates the patient-level train, validation and test splits (`train.csv`, `val.csv`, `test.csv`).
 3. `03_label_frequencies.py`: counts each finding to identify rare labels (`label_frequencies.csv`).
 4. `04_resize_images.py`: pre-resizes all images to 224 x 224.
@@ -160,9 +160,9 @@ These studies used different splits and training settings, so the comparison is 
 | Roshani | 8 GPUs: 10 runs; fixed global batch: 30 runs | 33.18 | 52.43 | 77.5% (8 GPUs) |
 | **Total** | 80 runs and setup tests | **52.48** | **111.93** | |
 
-- **Training GPU-hours:** training time x GPUs used, logged per epoch by `train_ddp.py` (`gpu_hours` in each history file).
+- **Training GPU-hours:** Training time x GPUs used, logged per epoch by `train_ddp.py` (`gpu_hours` in each history file).
 - **Allocated GPU-hours:** Slurm elapsed time x GPUs allocated. The regular queue reserves a full 4-GPU node, so 1 and 2 GPU jobs are billed for 4 GPUs. Includes midterm runs, setup tests and evaluation jobs.
-- **Utilization:** nvidia-smi samples every 5 seconds (`logs/gpu_util_*.csv`), averaged over the GPUs in use, excluding idle samples. At the midterm, before images were pre-resized, utilization was about 25 to 40%.
+- **Utilization:** Single-GPU utilization was calculated from Slurm accounting records across 20 training runs, yielding a 60.7% simple average and a 60.5% time-weighted average. Multi-GPU utilization was measured using nvidia-smi samples collected every five seconds and averaged over active GPUs.
 
 Records: `1gpu_experiments/gpu_evidence/` (1 GPU: Slurm accounting and utilization), `ddp_rarity_sampling/results/gpu_hours_runs.csv` and `gpu_util_runs.csv` (2 and 4 GPUs), `ddp_rarity_sampling/GPU_HOURS.md` (8 GPUs, LR test, fixed global batch).
 
@@ -226,3 +226,5 @@ Files without a seed in their name (for example `checkpoints/densenet121_2gpu_ra
 - Huang et al. (2017). Densely connected convolutional networks. CVPR.
 - Goyal et al. (2017). Accurate, large minibatch SGD: Training ImageNet in 1 hour. arXiv:1706.02677.
 - Li et al. (2020). PyTorch distributed: Experiences on accelerating data parallel training. VLDB.
+- Rajpurkar et al. (2017). CheXNet: Radiologist-level pneumonia detection on chest X-rays with deep learning. arXiv:1711.05225.
+- Holste et al. (2022). Long-tailed classification of thorax diseases on chest X-ray: A new benchmark study. Springer.
